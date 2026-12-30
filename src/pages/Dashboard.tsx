@@ -21,7 +21,7 @@ export default function Dashboard() {
   const [store, setStore] = useState<Record<string, { h: Drawing[][]; i: number }>>({})
   const root = useRef<HTMLDivElement>(null)
   useEffect(() => marketData.subscribe(setQuotes), [])
-  if (!quotes) return <p className="p-6">Connecting to Coinbase…</p>
+  if (!quotes) return null
 
   const key = symbol + frame, hist = store[key] ?? { h: [[]], i: 0 }, drawings = hist.h[hist.i]
   const commit = (d: Drawing[]) => setStore({ ...store, [key]: { h: [...hist.h.slice(0, hist.i + 1), d], i: hist.i + 1 } })
@@ -35,8 +35,8 @@ export default function Dashboard() {
         <img src="/assets/nexo.png" alt="" className="w-9 h-9" />
         <div className="mr-auto"><h1 className="font-bold tracking-[.2em] text-sm">NEXORA</h1><p className="text-[10px] text-[var(--gold)]">{marketData.label}</p></div>
         <select aria-label="Symbol" value={symbol} onChange={e => setSymbol(e.target.value as Sym)} className="bg-[#F7F5EF] rounded-lg p-1.5 text-sm">{Object.keys(SYMBOLS).map(s => <option key={s}>{s}</option>)}</select>
-        <div className="text-right tabular-nums"><div className="text-sm font-semibold">{q.price.toFixed(SYMBOLS[symbol][1])}</div>
-          <div className="text-[11px]" style={{ color: q.change >= 0 ? 'var(--up)' : 'var(--down)' }}>{(q.price - q.open).toFixed(SYMBOLS[symbol][1])} ({q.change.toFixed(2)}%)</div></div>
+        <div className="text-right tabular-nums"><div className="text-sm font-semibold">{q.price.toFixed(SYMBOLS[symbol][1]).replace('NaN', '--')}</div>
+          <div className="text-[11px]" style={{ color: q.change >= 0 ? 'var(--up)' : 'var(--down)' }}>{(q.price - q.open).toFixed(SYMBOLS[symbol][1]).replace('NaN', '--')} ({q.change.toFixed(2).replace('NaN', '--')}%)</div></div>
       </header>
       <div className="row">
         {(Object.keys(FRAMES) as Frame[]).map(f => <button key={f} className={`btn ${f === frame ? 'on' : ''}`} onClick={() => setFrame(f)}>{f}</button>)}

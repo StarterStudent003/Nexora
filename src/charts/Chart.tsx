@@ -47,6 +47,7 @@ export default function Chart(p: Props) {
       setStatus('')
       off = marketData.subscribe(q => {
         const price = q[p.symbol].price, step = FRAMES[p.frame]
+        if (!price) return
         const time = (Math.floor(Date.now() / 1000 / step) * step) as Candle['time']
         const last = data[data.length - 1]
         if (time > last.time) data.push({ time, open: price, high: price, low: price, close: price })

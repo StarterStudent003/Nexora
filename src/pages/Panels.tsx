@@ -19,7 +19,7 @@ export default function Panel({ tab, quotes, pick }: { tab: 'markets' | 'session
       {tab === 'sessions' ? <Sessions /> : <>
         <input value={find} onChange={e => setFind(e.target.value)} placeholder="Search symbols" className="glass w-full rounded-lg p-2 mb-2 text-base" />
         {(Object.keys(SYMBOLS) as Sym[]).filter(s => s.includes(find.trim().toUpperCase())).map(s =>
-          <button key={s} onClick={() => pick(s)} className="flex justify-between w-full py-3 border-b border-[var(--line)]"><b>{s}</b><span>{quotes[s].price.toFixed(SYMBOLS[s][1])} ({quotes[s].change.toFixed(2)}%)</span></button>)}
+          <button key={s} onClick={() => pick(s)} className="flex justify-between w-full py-3 border-b border-[var(--line)]"><b>{s}</b><span>{quotes[s].price.toFixed(SYMBOLS[s][1]).replace('NaN', '--')} ({quotes[s].change.toFixed(2).replace('NaN', '--')}%)</span></button>)}
       </>}
     </section>
   )

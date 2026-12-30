@@ -11,9 +11,9 @@ export default function Watchlist({ quotes, active, pick }: { quotes: Quotes; ac
           <button key={s} onClick={() => pick(s)} className="relative shrink-0 w-32 text-left rounded-2xl px-3 py-1.5">
             {s === active && <motion.span layoutId="sel" className="absolute inset-0 rounded-2xl border border-[var(--cyan)] bg-amber-700/10" />}
             <div className="flex justify-between text-xs font-semibold"><span>{s}</span><span style={{ color }}>{up ? '▲' : '▼'}</span></div>
-            <div className="text-sm tabular-nums">{q.price.toFixed(SYMBOLS[s][1])}</div>
+            <div className="text-sm tabular-nums">{q.price.toFixed(SYMBOLS[s][1]).replace('NaN', '--')}</div>
             <div className="flex justify-between items-center text-[11px]" style={{ color }}>
-              {q.change.toFixed(2)}%
+              {q.change.toFixed(2).replace('NaN', '--')}%
               <svg width="48" height="14"><polyline fill="none" stroke={color} points={q.spark.map((v, i) => `${i * 2},${13 - (v - min) / span * 12}`).join(' ')} /></svg>
             </div>
           </button>
