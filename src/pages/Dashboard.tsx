@@ -1,19 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
-import { Crosshair, TrendingUp, Minus, Square, AlignJustify, Undo2, Redo2, Trash2, Maximize, Grid3x3 } from 'lucide-react'
+import { Crosshair, TrendingUp, Minus, Square, AlignJustify, Undo2, Redo2, Trash2, Maximize, Grid3x3, SeparatorVertical, MoveUpRight, ChartCandlestick, List, Globe } from 'lucide-react'
 import Chart, { type Kind, type Tool, type Drawing } from '../charts/Chart'
 import Watchlist from '../watchlist/Watchlist'
 import { marketData, type Quotes } from '../services/marketData'
 import { SYMBOLS, FRAMES, type Sym, type Frame } from '../configuration/markets'
 
-const TOOLS = [['cross', Crosshair, 'Crosshair'], ['trend', TrendingUp, 'Trend line (tap 2 points)'], ['level', Minus, 'Horizontal line'], ['rect', Square, 'Rectangle (tap 2 points)'], ['fib', AlignJustify, 'Fibonacci (tap 2 points)']] as const
+import Panel from './Panels'
+import usePersisted from '../hooks/usePersisted'
+
+const TOOLS = [['cross', Crosshair, 'Crosshair'], ['trend', TrendingUp, 'Trend line (tap 2 points)'], ['level', Minus, 'Horizontal line'], ['vline', SeparatorVertical, 'Vertical line'], ['ray', MoveUpRight, 'Ray (tap 2 points)'], ['rect', Square, 'Rectangle (tap 2 points)'], ['fib', AlignJustify, 'Fibonacci (tap 2 points)']] as const
 
 export default function Dashboard() {
   const [quotes, setQuotes] = useState<Quotes>()
-  const [symbol, setSymbol] = useState<Sym>('XAUUSD')
-  const [frame, setFrame] = useState<Frame>('15m')
-  const [kind, setKind] = useState<Kind>('Candles')
+  const [symbol, setSymbol] = usePersisted<Sym>('symbol', 'XAUUSD')
+  const [frame, setFrame] = usePersisted<Frame>('frame', '15m')
+  const [kind, setKind] = usePersisted<Kind>('kind', 'Candles')
   const [tool, setTool] = useState<Tool>('cross')
-  const [showSma, setSma] = useState(false), [showEma, setEma] = useState(false), [grid, setGrid] = useState(true)
+  const [showSma, setSma] = usePersisted('sma', false), [showEma, setEma] = usePersisted('ema', false), [grid, setGrid] = usePersisted('grid', true)
+  const [tab, setTab] = useState<'chart' | 'markets' | 'sessions'>('chart')
   const [store, setStore] = useState<Record<string, { h: Drawing[][]; i: number }>>({})
   const root = useRef<HTMLDivElement>(null)
   useEffect(() => marketData.subscribe(setQuotes), [])
@@ -36,7 +40,7 @@ export default function Dashboard() {
       </header>
       <div className="row">
         {(Object.keys(FRAMES) as Frame[]).map(f => <button key={f} className={`btn ${f === frame ? 'on' : ''}`} onClick={() => setFrame(f)}>{f}</button>)}
-        <select aria-label="Chart type" value={kind} onChange={e => setKind(e.target.value as Kind)} className="btn bg-[#101d3d]"><option>Candles</option><option>Line</option><option>Area</option></select>
+        <select aria-label="Chart type" value={kind} onChange={e => setKind(e.target.value as Kind)} className="btn bg-[#101d3d]"><option>Candles</option><option>Line</option><option>Area</option><option>Bars</option><option>Heikin Ashi</option></select>
         <button className={`btn ${showSma ? 'on' : ''}`} onClick={() => setSma(!showSma)}>SMA 20</button>
         <button className={`btn ${showEma ? 'on' : ''}`} onClick={() => setEma(!showEma)}>EMA 50</button>
         <button className={`btn ${grid ? 'on' : ''}`} title="Grid lines" onClick={() => setGrid(!grid)}><Grid3x3 size={16} /></button>
@@ -48,10 +52,15 @@ export default function Dashboard() {
         <button className="btn" title="Redo" disabled={hist.i >= hist.h.length - 1} onClick={() => move(1)}><Redo2 size={16} /></button>
         <button className="btn" title="Remove drawings" disabled={!drawings.length} onClick={() => commit([])}><Trash2 size={16} /></button>
       </div>
-      <main className="glass rounded-xl flex-1 min-h-0 flex flex-col">
+      <main className="glass rounded-xl relative flex-1 min-h-0 flex flex-col">
         <Chart {...{ symbol, frame, kind, showSma, showEma, grid, tool, drawings }} onDraw={d => commit([...drawings, d])} />
+        {tab !== 'chart' && <Panel tab={tab} quotes={quotes} pick={s => { setSymbol(s); setTab('chart') }} />}
       </main>
       <Watchlist quotes={quotes} active={symbol} pick={setSymbol} />
+      <nav className="glass rounded-2xl flex justify-around py-1">
+        {([['chart', ChartCandlestick, 'Chart'], ['markets', List, 'Markets'], ['sessions', Globe, 'Sessions']] as const).map(([id, Icon, name]) =>
+          <button key={id} onClick={() => setTab(id)} className={'btn flex flex-col items-center ' + (tab === id ? 'on' : '')}><Icon size={18} />{name}</button>)}
+      </nav>
     </div>
   )
 }
