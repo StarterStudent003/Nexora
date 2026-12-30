@@ -9,7 +9,7 @@ export default function Watchlist({ quotes, active, pick }: { quotes: Quotes; ac
         const min = Math.min(...q.spark), span = Math.max(...q.spark) - min || 1
         return (
           <button key={s} onClick={() => pick(s)} className="relative shrink-0 w-32 text-left rounded-2xl px-3 py-1.5">
-            {s === active && <motion.span layoutId="sel" className="absolute inset-0 rounded-2xl border border-[var(--cyan)] bg-blue-500/15" />}
+            {s === active && <motion.span layoutId="sel" className="absolute inset-0 rounded-2xl border border-[var(--cyan)] bg-amber-700/10" />}
             <div className="flex justify-between text-xs font-semibold"><span>{s}</span><span style={{ color }}>{up ? '▲' : '▼'}</span></div>
             <div className="text-sm tabular-nums">{q.price.toFixed(SYMBOLS[s][1])}</div>
             <div className="flex justify-between items-center text-[11px]" style={{ color }}>

@@ -25,14 +25,14 @@ export default function Chart(p: Props) {
     let hover: Candle | undefined
     const show = (c: Candle) => setLegend((['open', 'high', 'low', 'close'] as const).map(k => k[0].toUpperCase() + ' ' + c[k].toFixed(SYMBOLS[p.symbol][1])).join('  '))
     setStatus('Loading chart…')
-    const grid = { color: p.grid ? 'rgba(120,170,255,.08)' : 'transparent' }
-    const chart = createChart(box.current!, { autoSize: true, layout: { background: { color: 'transparent' }, textColor: '#8ea3c7' }, grid: { vertLines: grid, horzLines: grid }, crosshair: { mode: 0 }, timeScale: { timeVisible: true } })
+    const grid = { color: p.grid ? 'rgba(197,160,89,.08)' : 'transparent' }
+    const chart = createChart(box.current!, { autoSize: true, layout: { background: { color: 'transparent' }, textColor: '#747474' }, grid: { vertLines: grid, horzLines: grid }, crosshair: { mode: 0 }, timeScale: { timeVisible: true } })
     const priceFormat = { type: 'price' as const, precision: SYMBOLS[p.symbol][1], minMove: 10 ** -SYMBOLS[p.symbol][1] }
     const series = p.kind === 'Candles' || p.kind === 'Heikin Ashi'
-      ? chart.addSeries(CandlestickSeries, { priceFormat, upColor: '#22c58b', downColor: '#f0506e', wickUpColor: '#22c58b', wickDownColor: '#f0506e', borderVisible: false })
-      : p.kind === 'Bars' ? chart.addSeries(BarSeries, { priceFormat, upColor: '#22c58b', downColor: '#f0506e' })
-      : p.kind === 'Line' ? chart.addSeries(LineSeries, { priceFormat, color: '#38e1ff' })
-      : chart.addSeries(AreaSeries, { priceFormat, lineColor: '#2f7bff', topColor: 'rgba(47,123,255,.35)', bottomColor: 'transparent' })
+      ? chart.addSeries(CandlestickSeries, { priceFormat, upColor: '#16A36A', downColor: '#DC4848', wickUpColor: '#16A36A', wickDownColor: '#DC4848', borderVisible: false })
+      : p.kind === 'Bars' ? chart.addSeries(BarSeries, { priceFormat, upColor: '#16A36A', downColor: '#DC4848' })
+      : p.kind === 'Line' ? chart.addSeries(LineSeries, { priceFormat, color: '#A6813D' })
+      : chart.addSeries(AreaSeries, { priceFormat, lineColor: '#C5A059', topColor: 'rgba(197,160,89,.35)', bottomColor: 'transparent' })
     api.current = { chart, series }
     const view = (d: Candle[]) => p.kind === 'Heikin Ashi' ? heikin(d) : p.kind === 'Line' || p.kind === 'Area' ? d.map(c => ({ time: c.time, value: c.close })) : d
     marketData.history(p.symbol, p.frame).then(data => {
@@ -79,12 +79,12 @@ export default function Chart(p: Props) {
     <div className="relative flex-1 min-h-0" onPointerMove={bump}>
       <div ref={box} className="absolute inset-0" />
       <svg className="absolute inset-0 w-full h-full z-10" style={{ pointerEvents: p.tool === 'cross' ? 'none' : 'auto', touchAction: 'none' }} onPointerDown={tap}>
-        <svg width={width} height="100%" stroke="#38e1ff" fill="none">
+        <svg width={width} height="100%" stroke="#A6813D" fill="none">
           {p.drawings.map((d, i) => d.tool === 'level' ? <line key={i} x1="0" x2="100%" y1={Y(d.a.p)} y2={Y(d.a.p)} />
             : d.tool === 'vline' ? <line key={i} x1={X(d.a)} x2={X(d.a)} y1="0" y2="100%" />
             : d.tool === 'ray' ? <line key={i} x1={X(d.a)} y1={Y(d.a.p)} x2={X(d.a) + (X(d.b) - X(d.a)) * 100} y2={Y(d.a.p) + (Y(d.b.p) - Y(d.a.p)) * 100} />
             : d.tool === 'trend' ? <line key={i} x1={X(d.a)} y1={Y(d.a.p)} x2={X(d.b)} y2={Y(d.b.p)} />
-            : d.tool === 'rect' ? <rect key={i} x={Math.min(X(d.a), X(d.b))} y={Math.min(Y(d.a.p), Y(d.b.p))} width={Math.abs(X(d.b) - X(d.a))} height={Math.abs(Y(d.b.p) - Y(d.a.p))} fill="rgba(56,225,255,.08)" />
+            : d.tool === 'rect' ? <rect key={i} x={Math.min(X(d.a), X(d.b))} y={Math.min(Y(d.a.p), Y(d.b.p))} width={Math.abs(X(d.b) - X(d.a))} height={Math.abs(Y(d.b.p) - Y(d.a.p))} fill="rgba(166,129,61,.08)" />
             : <g key={i} stroke="#c9a45c">{[0, .236, .382, .5, .618, .786, 1].map(f => { const y = Y(d.b.p + (d.a.p - d.b.p) * f); return <g key={f}><line x1={X(d.a)} x2={X(d.b)} y1={y} y2={y} /><text x={Math.max(X(d.a), X(d.b)) + 4} y={y + 3} fontSize="9" fill="#c9a45c" stroke="none">{f}</text></g> })}</g>)}
           {first && <circle cx={X(first)} cy={Y(first.p)} r="4" />}
         </svg>
